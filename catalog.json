@@ -1,0 +1,155 @@
+{
+  "version": "1.1",
+  "updated": "2026-04-19",
+  "categories": {
+    "medical":    { "label": "Medical & First Aid" },
+    "dental":     { "label": "Dental Emergencies" },
+    "survival":   { "label": "Survival & Wilderness" },
+    "food_water": { "label": "Food, Water & Preservation" },
+    "plants":     { "label": "Plants & Foraging" },
+    "navigation": { "label": "Navigation & Comms" },
+    "mental":     { "label": "Psychological & Group" }
+  },
+  "documents": [
+    {
+      "id": "wtnd",
+      "name": "Where There Is No Doctor",
+      "category": "medical",
+      "description": "Comprehensive community health: illness, injury, wound care, childbirth, chronic conditions, medications",
+      "url": "https://hesperian.org/wp-content/uploads/pdf/en_wtnd_2019.pdf",
+      "size_mb": 18,
+      "source": "Hesperian Health Guides",
+      "license": "free"
+    },
+    {
+      "id": "wtdentist",
+      "name": "Where There Is No Dentist",
+      "category": "dental",
+      "description": "Tooth extraction, abscess treatment, dental infections, pain management, hygiene without professional care",
+      "url": "https://hesperian.org/wp-content/uploads/pdf/en_wtndentist_2016.pdf",
+      "size_mb": 8,
+      "source": "Hesperian Health Guides",
+      "license": "free"
+    },
+    {
+      "id": "fm2176",
+      "name": "US Army Survival Manual (FM 21-76)",
+      "category": "survival",
+      "description": "Military survival: shelter, water, fire, navigation, signaling, food procurement, SERE",
+      "url": "https://www.bits.de/NRANEU/others/amd-us-archive/FM21-76%281992%29.pdf",
+      "size_mb": 12,
+      "source": "US Army (public domain)",
+      "license": "public_domain"
+    },
+    {
+      "id": "fm42511",
+      "name": "US Army First Aid Manual (FM 4-25.11)",
+      "category": "medical",
+      "description": "Military first aid: bleeding control, fractures, burns, shock, CPR, airway management, casualty evacuation",
+      "url": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm4_25x11.pdf",
+      "size_mb": 6,
+      "source": "US Army (public domain)",
+      "license": "public_domain"
+    },
+    {
+      "id": "wilderness_medicine",
+      "name": "Wilderness Medicine Handbook (NOLS)",
+      "category": "medical",
+      "description": "Remote area medicine: hypothermia, heat illness, altitude sickness, envenomation, wound management",
+      "url": "https://www.nols.edu/media/filer_public/28/2f/282f44e5-6c90-4d23-a524-d99d8aa51f5e/wilderness_medicine_handbook_excerpt.pdf",
+      "size_mb": 4,
+      "source": "NOLS",
+      "license": "free"
+    },
+    {
+      "id": "utah_plants",
+      "name": "Edible Plants of the Rocky Mountain West",
+      "category": "plants",
+      "description": "Foraging guide covering Great Basin and Colorado Plateau: prickly pear, juniper, pinyon, sagebrush, cattail, wild onion, purslane and more",
+      "url": "https://extension.usu.edu/files/publications/publication/NR_FF_011.pdf",
+      "size_mb": 3,
+      "source": "Utah State University Extension",
+      "license": "public_domain"
+    },
+    {
+      "id": "desert_survival",
+      "name": "Desert Survival Guide (US Air Force)",
+      "category": "survival",
+      "description": "Survival in arid environments: heat, dehydration, water finding, shade, signaling, canyon country hazards",
+      "url": "https://www.airuniversity.af.edu/Portals/10/AUPress/Books/b_0106_afpam10-100_airman_handbook.pdf",
+      "size_mb": 5,
+      "source": "US Air Force",
+      "license": "public_domain"
+    },
+    {
+      "id": "cdc_water",
+      "name": "Emergency Water Safety (CDC)",
+      "category": "food_water",
+      "description": "Water storage, purification: boiling, chemical treatment, filtration, solar disinfection (SODIS)",
+      "url": "https://www.cdc.gov/healthywater/pdf/emergency/10_steps_emergency_water_treatment.pdf",
+      "size_mb": 1,
+      "source": "CDC (public domain)",
+      "license": "public_domain"
+    },
+    {
+      "id": "usda_canning",
+      "name": "USDA Complete Guide to Home Canning",
+      "category": "food_water",
+      "description": "Food preservation: water bath canning, pressure canning, pickling, long-term food storage",
+      "url": "https://nchfp.uga.edu/publications/usda/USDA_complete_guide_home_canning_2015.pdf",
+      "size_mb": 10,
+      "source": "USDA (public domain)",
+      "license": "public_domain"
+    },
+    {
+      "id": "fema_ready",
+      "name": "FEMA Are You Ready Guide",
+      "category": "survival",
+      "description": "Emergency preparedness: 72-hour kits, evacuation, communication plans, hazard-specific guidance",
+      "url": "https://www.fema.gov/pdf/areyouready/areyouready_full.pdf",
+      "size_mb": 5,
+      "source": "FEMA (public domain)",
+      "license": "public_domain"
+    },
+    {
+      "id": "snake_envenomation",
+      "name": "Snakebite Treatment Protocol (WHO)",
+      "category": "medical",
+      "description": "Venomous snakebite treatment, identification, first response, anti-venom protocols — relevant for Great Basin rattlesnakes",
+      "url": "https://apps.who.int/iris/bitstream/handle/10665/77503/WHO_HTM_NTD_NZD_2010.1_eng.pdf",
+      "size_mb": 4,
+      "source": "WHO",
+      "license": "free"
+    },
+    {
+      "id": "ham_radio",
+      "name": "Emergency Amateur Radio Guide (ARRL)",
+      "category": "navigation",
+      "description": "Emergency communications, frequencies, repeaters, APRS, setting up a field station",
+      "url": "http://www.arrl.org/files/file/Public%20Service/Emcomm/EC-001_Intro_to_EmComm.pdf",
+      "size_mb": 3,
+      "source": "ARRL",
+      "license": "free"
+    },
+    {
+      "id": "group_psych",
+      "name": "Psychological First Aid Field Guide (SAMHSA)",
+      "category": "mental",
+      "description": "Group psychological support after disasters: stress reactions, helping children, managing group dynamics, leadership",
+      "url": "https://store.samhsa.gov/sites/default/files/d7/priv/sma14-4890.pdf",
+      "size_mb": 2,
+      "source": "SAMHSA (public domain)",
+      "license": "public_domain"
+    },
+    {
+      "id": "map_navigation",
+      "name": "Land Navigation Manual (FM 3-25.26)",
+      "category": "navigation",
+      "description": "Map reading, compass use, terrain association, grid coordinates — no GPS required",
+      "url": "https://www.bits.de/NRANEU/others/amd-us-archive/fm3-25x26(2001).pdf",
+      "size_mb": 8,
+      "source": "US Army (public domain)",
+      "license": "public_domain"
+    }
+  ]
+}
