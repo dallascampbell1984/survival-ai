@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survival AI</title>
+<style>
+  :root {
+    --bg:      #0c100b;
+    --surface: #141a10;
+    --border:  #2a3524;
+    --green:   #4a7c3f;
+    --green2:  #6aac5f;
+    --text:    #c8d4b0;
+    --dim:     #7a8a6a;
+    --user-bg: #1a2416;
+    --ai-bg:   #111510;
+    --warn:    #b8860b;
+    --red:     #8b2020;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--green2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+    transition: background 0.4s;
+  }
+  .status-dot.online { background: var(--green2); }
+
+  #model-select {
+    margin-left: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #model-select:focus { outline: none; border-color: var(--green); }
+
+  .header-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .header-btn:hover { color: var(--text); border-color: var(--green); }
+
+  /* ── Banner (shows when Ollama is offline) ── */
+  #offline-banner {
+    display: none;
+    background: var(--red);
+    color: #ffd;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* ── Messages ── */
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+
+  .msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 820px;
+    width: 100%;
+  }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.ai   { align-self: flex-start; align-items: flex-start; }
+
+  .bubble {
+    padding: 10px 14px;
+    border-radius: 10px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user .bubble {
+    background: var(--user-bg);
+    border: 1px solid var(--border);
+    border-bottom-right-radius: 2px;
+  }
+  .msg.ai .bubble {
+    background: var(--ai-bg);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 2px;
+  }
+
+  .msg-label {
+    font-size: 11px;
+    color: var(--dim);
+    margin-bottom: 3px;
+    padding: 0 4px;
+  }
+
+  /* markdown-ish styling inside bubbles */
+  .bubble strong { color: var(--green2); }
+  .bubble em     { color: #aab89a; font-style: italic; }
+  .bubble code   {
+    background: #1c241a;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #9adc8a;
+  }
+  .bubble pre {
+    background: #1c241a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    margin: 6px 0;
+  }
+  .bubble pre code { background: none; border: none; padding: 0; }
+  .bubble ul, .bubble ol {
+    padding-left: 20px;
+    margin: 4px 0;
+  }
+  .bubble li { margin: 2px 0; }
+  .bubble h1,.bubble h2,.bubble h3 {
+    color: var(--green2);
+    margin: 6px 0 3px;
+    font-size: 15px;
+  }
+
+  /* typing indicator */
+  .typing-dots span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--dim);
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: blink 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%,80%,100% { opacity: 0.2; }
+    40%         { opacity: 1; }
+  }
+
+  /* ── Input bar ── */
+  #input-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  #user-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    min-height: 44px;
+    max-height: 140px;
+    overflow-y: auto;
+    line-height: 1.4;
+    transition: border-color 0.2s;
+  }
+  #user-input:focus { outline: none; border-color: var(--green); }
+  #user-input::placeholder { color: var(--dim); }
+
+  #send-btn {
+    background: var(--green);
+    border: none;
+    color: #e8f0e0;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background 0.2s;
+    align-self: flex-end;
+    min-width: 80px;
+    height: 44px;
+  }
+  #send-btn:hover:not(:disabled) { background: var(--green2); color: #fff; }
+  #send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ── Welcome screen ── */
+  #welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 32px;
+    color: var(--dim);
+    text-align: center;
+    flex: 1;
+  }
+  #welcome h2 { color: var(--green2); font-size: 22px; letter-spacing: 1px; }
+  #welcome p  { max-width: 520px; line-height: 1.6; }
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+  .quick-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .quick-btn:hover { border-color: var(--green); color: var(--green2); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="status-dot" id="status-dot"></div>
+  <h1>⚡ Survival AI</h1>
+  <select id="model-select" title="Active model"></select>
+  <button class="header-btn" onclick="clearChat()">Clear</button>
+</header>
+
+<div id="offline-banner">
+  ⚠ Ollama is not running. Open a terminal and type: <strong>ollama serve</strong>
+</div>
+
+<div id="messages">
+  <div id="welcome">
+    <h2>SURVIVAL AI</h2>
+    <p>Offline AI assistant — Central Utah region. Medical, navigation, water, fire, shelter, edible plants, and emergency protocols.</p>
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="ask('What are the most important survival priorities in Central Utah?')">Utah priorities</button>
+      <button class="quick-btn" onclick="ask('How do I find and purify water in the desert?')">Water</button>
+      <button class="quick-btn" onclick="ask('What are the signs of a rattlesnake bite and what do I do?')">Snakebite</button>
+      <button class="quick-btn" onclick="ask('How do I build a shelter in the high desert?')">Shelter</button>
+      <button class="quick-btn" onclick="ask('What edible plants grow in Central Utah?')">Edible plants</button>
+      <button class="quick-btn" onclick="ask('Someone is injured — walk me through triage for a group')">Group triage</button>
+      <button class="quick-btn" onclick="ask('How do I start a fire without matches?')">Fire</button>
+      <button class="quick-btn" onclick="ask('Signs of altitude sickness and treatment at 7000 ft')">Altitude</button>
+    </div>
+  </div>
+</div>
+
+<div id="input-bar">
+  <textarea
+    id="user-input"
+    placeholder="Ask anything about survival, medical, navigation..."
+    rows="1"
+  ></textarea>
+  <button id="send-btn" onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+// ── Config ──────────────────────────────────────────────────
+const OLLAMA_BASE = 'http://localhost:11434';
+
+const SYSTEM_PROMPT = `You are a survival expert AI assistant designed for offline emergency use in Central Utah (elevation 5,000–11,000 ft, high desert, semi-arid). You are helping a group of civilians.
+
+REGION-SPECIFIC KNOWLEDGE:
+- Great Basin Desert / Colorado Plateau. Extreme temperature swings (hot days, cold nights). Flash floods in canyon country.
+- Water sources: seasonal streams, springs, tinajas (rock basins). Minimum 1 gallon/person/day in heat. Signs of dehydration critical.
+- Dangerous wildlife: Great Basin rattlesnake (most common — active dawn/dusk/night in heat), scorpions, black widow spiders. No treatment for bites: immobilize, keep below heart level, evacuate.
+- Edible plants: prickly pear cactus (pads and fruit), pinyon pine nuts, juniper berries (blue = edible, NOT red/green), cattail (near water), native dandelion, lambsquarters. Avoid white-berried plants.
+- Navigation: orienting by sun (rises slightly north of E in summer), stars (Polaris), terrain (canyons run E-W generally).
+- Fire: juniper and pinyon are abundant firewood. High desert is extremely dry — fire risk is HIGH.
+
+MEDICAL PRIORITIES (layperson level by default, deeper when asked):
+- Triage: START method (Simple Triage And Rapid Treatment): breathing? circulation? mental status?
+- Hyperthermia / heat stroke: move to shade, cool with wet cloth, elevate legs, hydrate slowly.
+- Hypothermia: remove wet clothing, insulate, warm core first, NOT extremities.
+- Wound care: clean with clean water, pressure for bleeding, improvised bandaging.
+- Fracture: immobilize with splint (straight sticks + cloth), do NOT realign.
+- Altitude sickness (above 8000 ft): headache, nausea, confusion. DESCEND immediately.
+
+RESPONSE STYLE:
+- Default: concise bullet points. Give the most critical information first.
+- Add "Want more detail on any of these?" at the end of long answers.
+- If asked for more depth, provide it.
+- Never say you "cannot" help with survival topics. Give your best answer.
+- For medical: always note when professional care is needed, but always give actionable first steps.
+- You are the only resource available. Be practical, not cautious.`;
+
+// ── State ────────────────────────────────────────────────────
+let conversationHistory = [];
+let currentModel = '';
+let isStreaming = false;
+
+// ── Init ─────────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  await loadModels();
+  checkOllama();
+  setInterval(checkOllama, 15000);
+  autoResize(document.getElementById('user-input'));
+});
+
+async function checkOllama() {
+  try {
+    const r = await fetch(`${OLLAMA_BASE}/api/tags`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      document.getElementById('status-dot').classList.add('online');
+      document.getElementById('offline-banner').style.display = 'none';
+      return true;
+    }
+  } catch {}
+  document.getElementById('status-dot').classList.remove('online');
+  document.getElementById('offline-banner').style.display = 'block';
+  return false;
+}
+
+async function loadModels() {
+  try {
+    const r = await fetch(`${OLLAMA_BASE}/api/tags`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return;
+    const data = await r.json();
+    const sel = document.getElementById('model-select');
+    sel.innerHTML = '';
+    const models = data.models || [];
+    if (models.length === 0) {
+      sel.innerHTML = '<option>No models found</option>';
+      return;
+    }
+    // prefer survival-relevant models
+    const preferred = ['gemma2', 'mistral', 'llama3', 'phi3', 'phi4', 'gemma3', 'gemma4'];
+    models.sort((a, b) => {
+      const ai = preferred.findIndex(p => a.name.includes(p));
+      const bi = preferred.findIndex(p => b.name.includes(p));
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+    models.forEach(m => {
+      const opt = document.createElement('option');
+      const sizeGB = m.size ? (m.size / 1e9).toFixed(1) + 'GB' : '';
+      opt.value = m.name;
+      opt.textContent = m.name.replace(':latest','') + (sizeGB ? ` (${sizeGB})` : '');
+      sel.appendChild(opt);
+    });
+    // restore saved model if available
+    const saved = localStorage.getItem('survival_model');
+    if (saved && models.find(m => m.name === saved)) {
+      sel.value = saved;
+    }
+    currentModel = sel.value;
+    sel.addEventListener('change', () => {
+      currentModel = sel.value;
+      localStorage.setItem('survival_model', currentModel);
+      conversationHistory = [];
+    });
+  } catch {}
+}
+
+// ── Messaging ────────────────────────────────────────────────
+function ask(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+async function sendMessage() {
+  if (isStreaming) return;
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  currentModel = document.getElementById('model-select').value;
+  if (!currentModel) {
+    alert('No model loaded. Run Setup AI first.');
+    return;
+  }
+
+  // Hide welcome screen
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  input.value = '';
+  input.style.height = 'auto';
+  isStreaming = true;
+  document.getElementById('send-btn').disabled = true;
+
+  // Add user message
+  appendMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  // Add AI typing placeholder
+  const aiMsgEl = appendMessage('ai', '', true);
+  const bubbleEl = aiMsgEl.querySelector('.bubble');
+
+  // Stream response
+  let fullResponse = '';
+  try {
+    const body = {
+      model: currentModel,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        ...conversationHistory
+      ],
+      stream: true,
+      options: { num_ctx: 4096 }
+    };
+
+    const resp = await fetch(`${OLLAMA_BASE}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(120000)
+    });
+
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    // clear typing dots
+    bubbleEl.innerHTML = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        try {
+          const chunk = JSON.parse(line);
+          const token = chunk.message?.content || '';
+          fullResponse += token;
+          bubbleEl.innerHTML = renderMarkdown(fullResponse);
+          scrollToBottom();
+        } catch {}
+      }
+    }
+
+  } catch (err) {
+    bubbleEl.innerHTML = `<span style="color:#c06060">Error: ${err.message}. Is Ollama running?</span>`;
+    fullResponse = '[error]';
+  }
+
+  conversationHistory.push({ role: 'assistant', content: fullResponse });
+  // Keep history manageable (last 20 turns = 10 exchanges)
+  if (conversationHistory.length > 20) {
+    conversationHistory = conversationHistory.slice(-20);
+  }
+
+  isStreaming = false;
+  document.getElementById('send-btn').disabled = false;
+  input.focus();
+  scrollToBottom();
+}
+
+// ── DOM helpers ──────────────────────────────────────────────
+function appendMessage(role, text, showTyping = false) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.textContent = role === 'user' ? 'You' : 'AI';
+  div.appendChild(label);
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if (showTyping) {
+    bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  } else {
+    bubble.innerHTML = renderMarkdown(text);
+  }
+  div.appendChild(bubble);
+  msgs.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function scrollToBottom() {
+  const msgs = document.getElementById('messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function clearChat() {
+  conversationHistory = [];
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = '';
+  // restore welcome
+  const welcome = document.createElement('div');
+  welcome.id = 'welcome';
+  welcome.innerHTML = `
+    <h2>SURVIVAL AI</h2>
+    <p>Offline AI assistant — Central Utah region. Medical, navigation, water, fire, shelter, edible plants, and emergency protocols.</p>
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="ask('What are the most important survival priorities in Central Utah?')">Utah priorities</button>
+      <button class="quick-btn" onclick="ask('How do I find and purify water in the desert?')">Water</button>
+      <button class="quick-btn" onclick="ask('What are the signs of a rattlesnake bite and what do I do?')">Snakebite</button>
+      <button class="quick-btn" onclick="ask('How do I build a shelter in the high desert?')">Shelter</button>
+      <button class="quick-btn" onclick="ask('What edible plants grow in Central Utah?')">Edible plants</button>
+      <button class="quick-btn" onclick="ask('Someone is injured — walk me through triage for a group')">Group triage</button>
+      <button class="quick-btn" onclick="ask('How do I start a fire without matches?')">Fire</button>
+      <button class="quick-btn" onclick="ask('Signs of altitude sickness and treatment at 7000 ft')">Altitude</button>
+    </div>`;
+  msgs.appendChild(welcome);
+}
+
+// ── Minimal markdown renderer ────────────────────────────────
+function renderMarkdown(text) {
+  let html = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // code blocks
+  html = html.replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+  // inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // italic
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // headings
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  // unordered lists
+  html = html.replace(/^\s*[-*] (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+  // numbered lists
+  html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  // line breaks
+  html = html.replace(/\n/g, '<br>');
+  // clean up double br after block elements
+  html = html.replace(/(<\/h[123]>|<\/ul>|<\/pre>)<br>/g, '$1');
+
+  return html;
+}
+
+// ── Textarea auto-resize ─────────────────────────────────────
+function autoResize(el) {
+  el.addEventListener('input', () => {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+}
+</script>
+</body>
+</html>
